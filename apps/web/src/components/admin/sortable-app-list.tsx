@@ -23,6 +23,7 @@ type AppRow = {
   iconUrl: string;
   publicUrl: string;
   pingUrl: string | null;
+  hideFromDashboard: boolean;
   sortOrder: number;
 };
 
@@ -77,6 +78,7 @@ function SortableAppRow({
                 iconUrl: form.get("iconUrl"),
                 publicUrl: form.get("publicUrl"),
                 pingUrl: form.get("pingUrl") || "",
+                hideFromDashboard: form.get("hideFromDashboard") === "on",
               }),
             });
             const result = await res.json();
@@ -110,6 +112,14 @@ function SortableAppRow({
             placeholder="Ping URL (optional)"
             className={inputClass}
           />
+          <label className="flex items-center gap-2 font-console text-sm md:col-span-2">
+            <input
+              type="checkbox"
+              name="hideFromDashboard"
+              defaultChecked={app.hideFromDashboard}
+            />
+            Hide from dashboard
+          </label>
           <div className="flex gap-2 md:col-span-2">
             <button
               type="submit"
@@ -146,7 +156,14 @@ function SortableAppRow({
         ⋮⋮
       </button>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm">{app.title}</p>
+        <p className="truncate text-sm">
+          {app.title}
+          {app.hideFromDashboard && (
+            <span className="ml-2 font-console text-xs text-muted">
+              (hidden)
+            </span>
+          )}
+        </p>
         <p className="truncate font-console text-xs text-muted">
           {app.publicUrl}
         </p>

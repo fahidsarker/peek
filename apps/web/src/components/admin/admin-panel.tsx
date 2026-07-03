@@ -143,6 +143,7 @@ export function AdminPanel({ currentUserId }: { currentUserId: string }) {
               iconUrl: form.get("iconUrl"),
               publicUrl: form.get("publicUrl"),
               pingUrl: form.get("pingUrl") || "",
+              hideFromDashboard: form.get("hideFromDashboard") === "on",
             });
             setMessage(result.error ?? "App created");
             e.currentTarget.reset();
@@ -174,6 +175,10 @@ export function AdminPanel({ currentUserId }: { currentUserId: string }) {
             placeholder="Ping URL (optional)"
             className="rounded border border-border bg-surface px-3 py-2 text-sm"
           />
+          <label className="flex items-center gap-2 font-console text-sm md:col-span-2">
+            <input type="checkbox" name="hideFromDashboard" />
+            Hide from dashboard
+          </label>
           <button
             type="submit"
             disabled={pending}

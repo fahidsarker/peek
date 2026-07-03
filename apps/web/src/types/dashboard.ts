@@ -3,6 +3,8 @@ export type AppItem = {
   title: string;
   iconUrl: string;
   publicUrl: string;
+  pingUrl: string | null;
+  hideFromDashboard: boolean;
   lastPingStatus: string;
 };
 

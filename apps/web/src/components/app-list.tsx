@@ -19,12 +19,13 @@ function StatusDot({ status }: { status: string }) {
 
 export function AppList({ compact = true }: { compact?: boolean }) {
   const { data: apps = [], status } = useAppsStatus();
+  const visibleApps = apps.filter((app) => !app.hideFromDashboard);
 
-  if (status === "loading" && apps.length === 0) {
+  if (status === "loading" && visibleApps.length === 0) {
     return <p className="font-console text-sm text-muted">Loading apps...</p>;
   }
 
-  if (apps.length === 0) {
+  if (visibleApps.length === 0) {
     return (
       <p className="font-console text-sm text-muted">
         No apps yet. Add some in the admin panel.
@@ -34,7 +35,7 @@ export function AppList({ compact = true }: { compact?: boolean }) {
 
   return (
     <FadeIn className="divide-y divide-border">
-      {apps.map((app) =>
+      {visibleApps.map((app) =>
         compact ? (
           <a
             key={app.id}
@@ -54,7 +55,7 @@ export function AppList({ compact = true }: { compact?: boolean }) {
             <p className="hidden truncate font-console text-xs text-muted md:block">
               {app.publicUrl}
             </p>
-            <StatusDot status={app.lastPingStatus} />
+            {app.pingUrl && <StatusDot status={app.lastPingStatus} />}
           </a>
         ) : (
           <a
@@ -75,7 +76,7 @@ export function AppList({ compact = true }: { compact?: boolean }) {
                 {app.publicUrl}
               </p>
             </div>
-            <StatusDot status={app.lastPingStatus} />
+            {app.pingUrl && <StatusDot status={app.lastPingStatus} />}
           </a>
         ),
       )}

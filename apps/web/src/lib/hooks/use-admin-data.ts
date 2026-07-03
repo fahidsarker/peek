@@ -8,6 +8,7 @@ type AppRow = {
   iconUrl: string;
   publicUrl: string;
   pingUrl: string | null;
+  hideFromDashboard: boolean;
   sortOrder: number;
 };
 
