@@ -15,6 +15,13 @@
       "when": 1782872626888,
       "tag": "0001_futuristic_post",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1783045098481,
+      "tag": "0002_rare_virginia_dare",
+      "breakpoints": true
     }
   ]
 }

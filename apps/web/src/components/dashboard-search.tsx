@@ -30,7 +30,13 @@ function buildResults(
   const results: SearchResult[] = [];
 
   for (const app of apps) {
-    if (!q || matchesQuery(app.title, q) || matchesQuery(app.publicUrl, q)) {
+    const matches =
+      matchesQuery(app.title, q) || matchesQuery(app.publicUrl, q);
+    if (app.hideFromDashboard) {
+      if (q && matches) {
+        results.push({ type: "app", app });
+      }
+    } else if (!q || matches) {
       results.push({ type: "app", app });
     }
   }
@@ -247,9 +253,8 @@ export function DashboardSearch({
                               type="button"
                               onClick={() => activate(result)}
                               onMouseEnter={() => setSelectedIndex(index)}
-                              className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors ${
-                                selected ? "bg-border/40" : "hover:bg-border/20"
-                              }`}
+                              className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors ${selected ? "bg-border/40" : "hover:bg-border/20"
+                                }`}
                             >
                               {result.type === "app" && (
                                 <>
@@ -266,9 +271,11 @@ export function DashboardSearch({
                                       {result.app.publicUrl}
                                     </p>
                                   </div>
-                                  <span
-                                    className={`h-2.5 w-2.5 shrink-0 rounded-full ${statusColor(result.app.lastPingStatus)}`}
-                                  />
+                                  {result.app.pingUrl && (
+                                    <span
+                                      className={`h-2.5 w-2.5 shrink-0 rounded-full ${statusColor(result.app.lastPingStatus)}`}
+                                    />
+                                  )}
                                 </>
                               )}
 

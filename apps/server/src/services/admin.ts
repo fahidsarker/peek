@@ -10,6 +10,7 @@ const appSchema = z.object({
   iconUrl: z.string().url(),
   publicUrl: z.string().url(),
   pingUrl: z.string().url().optional().or(z.literal("")),
+  hideFromDashboard: z.boolean().optional().default(false),
 });
 
 export async function createApp(user: AuthUser, body: unknown) {
@@ -26,6 +27,7 @@ export async function createApp(user: AuthUser, body: unknown) {
     iconUrl: parsed.data.iconUrl,
     publicUrl: parsed.data.publicUrl,
     pingUrl: parsed.data.pingUrl || null,
+    hideFromDashboard: parsed.data.hideFromDashboard,
     sortOrder,
     createdBy: user.id,
     updatedBy: user.id,
@@ -45,6 +47,7 @@ export async function updateApp(user: AuthUser, id: string, body: unknown) {
       iconUrl: parsed.data.iconUrl,
       publicUrl: parsed.data.publicUrl,
       pingUrl: parsed.data.pingUrl || null,
+      hideFromDashboard: parsed.data.hideFromDashboard,
       updatedBy: user.id,
     })
     .where(eq(apps.id, id));
@@ -73,6 +76,7 @@ function buildAppRows(
     iconUrl: app.iconUrl,
     publicUrl: app.publicUrl,
     pingUrl: app.pingUrl || null,
+    hideFromDashboard: app.hideFromDashboard,
     sortOrder: startSortOrder + index,
     createdBy: userId,
     updatedBy: userId,

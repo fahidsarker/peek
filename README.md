@@ -119,3 +119,9 @@ docker compose up -d --build
 Socket.IO pushes `apps:status` (60s), `docker:containers` (15s), `system:stats` (2s), and `settings:updated` events. The client uses custom cache hooks with localStorage hydration and stale/fresh UI indicators.
 
 **System metrics** reflect the host machine running the Peek server (macOS, Windows, or Linux). Admins can show or hide the system info panel from Settings.
+
+## Screenshot
+
+<p align="center">
+  <img src="https://github.com/fahidsarker/peek/blob/main/assets/screenshot.png" alt="Peek dashboard — system metrics, app shortcuts, and Docker containers" width="100%" />
+</p>

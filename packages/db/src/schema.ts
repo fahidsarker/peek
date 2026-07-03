@@ -43,6 +43,7 @@ export const apps = pgTable("apps", {
   iconUrl: text("icon_url").notNull(),
   publicUrl: text("public_url").notNull(),
   pingUrl: text("ping_url"),
+  hideFromDashboard: boolean("hide_from_dashboard").default(false).notNull(),
   sortOrder: integer("sort_order").default(0).notNull(),
   lastPingAt: timestamp("last_ping_at"),
   lastPingStatus: text("last_ping_status").default("unknown").notNull(),

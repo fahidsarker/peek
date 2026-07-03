@@ -1,0 +1,1 @@
+ALTER TABLE "apps" ADD COLUMN "hide_from_dashboard" boolean DEFAULT false NOT NULL;

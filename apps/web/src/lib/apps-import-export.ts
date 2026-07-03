@@ -3,6 +3,7 @@ export type AppExportItem = {
   iconUrl: string;
   publicUrl: string;
   pingUrl?: string;
+  hideFromDashboard?: boolean;
 };
 
 export type AppsExportFile = {
@@ -15,16 +16,18 @@ type AppRow = {
   iconUrl: string;
   publicUrl: string;
   pingUrl: string | null;
+  hideFromDashboard: boolean;
 };
 
 export function exportAppsToFile(apps: AppRow[]) {
   const payload: AppsExportFile = {
     version: 1,
-    apps: apps.map(({ title, iconUrl, publicUrl, pingUrl }) => ({
+    apps: apps.map(({ title, iconUrl, publicUrl, pingUrl, hideFromDashboard }) => ({
       title,
       iconUrl,
       publicUrl,
       ...(pingUrl ? { pingUrl } : {}),
+      ...(hideFromDashboard ? { hideFromDashboard } : {}),
     })),
   };
 
@@ -66,7 +69,9 @@ export function parseAppsImportFile(
       typeof app.title !== "string" ||
       typeof app.iconUrl !== "string" ||
       typeof app.publicUrl !== "string" ||
-      (app.pingUrl !== undefined && typeof app.pingUrl !== "string")
+      (app.pingUrl !== undefined && typeof app.pingUrl !== "string") ||
+      (app.hideFromDashboard !== undefined &&
+        typeof app.hideFromDashboard !== "boolean")
     ) {
       return { ok: false, error: "Invalid app list file" };
     }
