@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { AddAppForm } from "@/components/admin/add-app-form";
 import { SortableAppList } from "@/components/admin/sortable-app-list";
 import { FadeIn } from "@/components/fade-in";
 import {
@@ -7,16 +8,6 @@ import {
   parseAppsImportFile,
 } from "@/lib/apps-import-export";
 import { useAdminData } from "@/lib/hooks/use-admin-data";
-
-async function apiPost(path: string, body: unknown) {
-  const res = await fetch(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(body),
-  });
-  return res.json();
-}
 
 async function apiPatch(path: string, body: unknown) {
   const res = await fetch(path, {
@@ -133,60 +124,12 @@ export function AdminPanel({ currentUserId }: { currentUserId: string }) {
             }}
           />
         </div>
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setPending(true);
-            const form = new FormData(e.currentTarget);
-            const result = await apiPost("/api/admin/apps", {
-              title: form.get("title"),
-              iconUrl: form.get("iconUrl"),
-              publicUrl: form.get("publicUrl"),
-              pingUrl: form.get("pingUrl") || "",
-              hideFromDashboard: form.get("hideFromDashboard") === "on",
-            });
-            setMessage(result.error ?? "App created");
-            e.currentTarget.reset();
-            await refresh();
-            setPending(false);
-          }}
-          className="grid gap-3 rounded-lg border border-border p-4 md:grid-cols-2"
-        >
-          <input
-            name="title"
-            placeholder="Title"
-            required
-            className="rounded border border-border bg-surface px-3 py-2 text-sm"
-          />
-          <input
-            name="iconUrl"
-            placeholder="Icon URL"
-            required
-            className="rounded border border-border bg-surface px-3 py-2 text-sm"
-          />
-          <input
-            name="publicUrl"
-            placeholder="Public URL"
-            required
-            className="rounded border border-border bg-surface px-3 py-2 text-sm"
-          />
-          <input
-            name="pingUrl"
-            placeholder="Ping URL (optional)"
-            className="rounded border border-border bg-surface px-3 py-2 text-sm"
-          />
-          <label className="flex items-center gap-2 font-console text-sm md:col-span-2">
-            <input type="checkbox" name="hideFromDashboard" />
-            Hide from dashboard
-          </label>
-          <button
-            type="submit"
-            disabled={pending}
-            className="rounded border border-border px-4 py-2 font-console text-sm"
-          >
-            Add app
-          </button>
-        </form>
+        <AddAppForm
+          pending={pending}
+          setPending={setPending}
+          onMessage={setMessage}
+          onRefresh={refresh}
+        />
 
         <div className="divide-y divide-border rounded-lg border border-border">
           <SortableAppList
