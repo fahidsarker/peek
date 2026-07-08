@@ -1,6 +1,8 @@
 import { FadeIn } from "@/components/fade-in";
 import { CacheStatusLabel } from "@/components/cache-status-label";
+import { recordAppAccess } from "@/lib/app-access";
 import { useAppsStatus } from "@/lib/hooks/use-apps-status";
+import type { AppItem } from "@/types/dashboard";
 
 function statusColor(status: string) {
   if (status === "up") return "bg-status-up";
@@ -20,6 +22,10 @@ function StatusDot({ status }: { status: string }) {
 export function AppList({ compact = true }: { compact?: boolean }) {
   const { data: apps = [], status } = useAppsStatus();
   const visibleApps = apps.filter((app) => !app.hideFromDashboard);
+
+  function onAppClick(app: AppItem) {
+    recordAppAccess(app.id).catch(() => {});
+  }
 
   if (status === "loading" && visibleApps.length === 0) {
     return <p className="font-console text-sm text-muted">Loading apps...</p>;
@@ -42,6 +48,7 @@ export function AppList({ compact = true }: { compact?: boolean }) {
             href={app.publicUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => onAppClick(app)}
             className="flex items-center gap-4 py-2.5 transition-opacity hover:opacity-80 md:py-2"
           >
             <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -63,6 +70,7 @@ export function AppList({ compact = true }: { compact?: boolean }) {
             href={app.publicUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => onAppClick(app)}
             className="flex items-center gap-4 py-4 transition-opacity hover:opacity-80"
           >
             <img

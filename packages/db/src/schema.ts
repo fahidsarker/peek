@@ -4,6 +4,7 @@ import {
   index,
   integer,
   pgTable,
+  primaryKey,
   real,
   text,
   timestamp,
@@ -60,6 +61,24 @@ export const apps = pgTable("apps", {
   }),
 });
 
+export const appAccess = pgTable(
+  "app_access",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    appId: text("app_id")
+      .notNull()
+      .references(() => apps.id, { onDelete: "cascade" }),
+    count: integer("count").default(0).notNull(),
+    lastAccessedAt: timestamp("last_accessed_at").defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.appId] }),
+    index("app_access_user_id_idx").on(table.userId),
+  ],
+);
+
 export const settings = pgTable("settings", {
   id: integer("id").primaryKey().default(1),
   allowSignups: boolean("allow_signups").default(true).notNull(),
@@ -85,6 +104,7 @@ export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   appsCreated: many(apps, { relationName: "appCreatedBy" }),
   appsUpdated: many(apps, { relationName: "appUpdatedBy" }),
+  appAccess: many(appAccess),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -94,7 +114,7 @@ export const sessionRelations = relations(session, ({ one }) => ({
   }),
 }));
 
-export const appsRelations = relations(apps, ({ one }) => ({
+export const appsRelations = relations(apps, ({ one, many }) => ({
   createdByUser: one(user, {
     fields: [apps.createdBy],
     references: [user.id],
@@ -104,5 +124,17 @@ export const appsRelations = relations(apps, ({ one }) => ({
     fields: [apps.updatedBy],
     references: [user.id],
     relationName: "appUpdatedBy",
+  }),
+  access: many(appAccess),
+}));
+
+export const appAccessRelations = relations(appAccess, ({ one }) => ({
+  user: one(user, {
+    fields: [appAccess.userId],
+    references: [user.id],
+  }),
+  app: one(apps, {
+    fields: [appAccess.appId],
+    references: [apps.id],
   }),
 }));

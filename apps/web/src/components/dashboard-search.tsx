@@ -1,5 +1,11 @@
 import { useNavigate } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  fetchAppAccess,
+  recordAppAccess,
+  sortAppsByAccess,
+  type AppAccessMap,
+} from "@/lib/app-access";
 import { useAppsStatus } from "@/lib/hooks/use-apps-status";
 import { useDockerContainers } from "@/lib/hooks/use-docker-containers";
 import { dockerAvatarRingClass, getInitials } from "@/lib/initials";
@@ -25,20 +31,26 @@ function buildResults(
   containers: ContainerItem[],
   query: string,
   showDocker: boolean,
+  accessMap: AppAccessMap,
 ): SearchResult[] {
   const q = query.trim();
   const results: SearchResult[] = [];
+  const matchingApps: AppItem[] = [];
 
   for (const app of apps) {
     const matches =
       matchesQuery(app.title, q) || matchesQuery(app.publicUrl, q);
     if (app.hideFromDashboard) {
       if (q && matches) {
-        results.push({ type: "app", app });
+        matchingApps.push(app);
       }
     } else if (!q || matches) {
-      results.push({ type: "app", app });
+      matchingApps.push(app);
     }
+  }
+
+  for (const app of sortAppsByAccess(matchingApps, accessMap)) {
+    results.push({ type: "app", app });
   }
 
   if (showDocker) {
@@ -89,6 +101,7 @@ export function DashboardSearch({
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isMac, setIsMac] = useState(false);
+  const [accessMap, setAccessMap] = useState<AppAccessMap>({});
 
   const { data: apps = [], status: appsStatus } = useAppsStatus({
     enabled: open,
@@ -105,9 +118,14 @@ export function DashboardSearch({
     setIsMac(/Mac|iPhone|iPad/.test(navigator.platform));
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    fetchAppAccess().then(setAccessMap).catch(() => setAccessMap({}));
+  }, [open]);
+
   const results = useMemo(
-    () => buildResults(apps, containers, query, showDocker),
-    [apps, containers, query, showDocker],
+    () => buildResults(apps, containers, query, showDocker, accessMap),
+    [apps, containers, query, showDocker, accessMap],
   );
 
   const groups = useMemo(() => groupResults(results), [results]);
@@ -122,6 +140,9 @@ export function DashboardSearch({
   const activate = useCallback(
     (result: SearchResult) => {
       if (result.type === "app") {
+        recordAppAccess(result.app.id)
+          .then(setAccessMap)
+          .catch(() => {});
         window.open(result.app.publicUrl, "_blank", "noopener,noreferrer");
       } else if (result.type === "docker") {
         onSelectContainer?.(result.container.id);

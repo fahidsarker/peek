@@ -13,6 +13,7 @@ import {
 } from "../services/admin";
 import { requireAdmin, requireAuth, requireDocker } from "../auth/middleware";
 import { getAppsWithStatus } from "../services/ping";
+import { getAppAccess, recordAppAccess } from "../services/app-access";
 import { getSettings } from "../services/settings";
 import { getWeather, getWeatherConfig } from "../services/weather";
 import { getDockerContainersDetailed, getDockerContainerDetail } from "../services/docker-containers";
@@ -72,6 +73,20 @@ export async function registerApiRoutes(app: FastifyInstance) {
     const refresh = (request.query as { refresh?: string }).refresh === "true";
     const apps = await getAppsWithStatus(refresh);
     return reply.send({ apps });
+  });
+
+  app.get("/api/apps/access", async (request, reply) => {
+    if (await requireAuth(request, reply)) return;
+    const access = await getAppAccess(request.user!.id);
+    return reply.send({ access });
+  });
+
+  app.post("/api/apps/access/:appId", async (request, reply) => {
+    if (await requireAuth(request, reply)) return;
+    const { appId } = request.params as { appId: string };
+    const result = await recordAppAccess(request.user!.id, appId);
+    if ("error" in result) return reply.status(404).send(result);
+    return reply.send({ access: result });
   });
 
   app.get("/api/docker/containers", async (request, reply) => {
