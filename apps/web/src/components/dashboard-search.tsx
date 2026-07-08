@@ -3,9 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   fetchAppAccess,
   recordAppAccess,
-  sortAppsByAccess,
   type AppAccessMap,
 } from "@/lib/app-access";
+import { buildSearchAppResults, matchesQuery } from "@/lib/search-results";
 import { useAppsStatus } from "@/lib/hooks/use-apps-status";
 import { useDockerContainers } from "@/lib/hooks/use-docker-containers";
 import { dockerAvatarRingClass, getInitials } from "@/lib/initials";
@@ -22,10 +22,6 @@ function statusColor(status: string) {
   return "bg-status-unknown";
 }
 
-function matchesQuery(text: string, query: string) {
-  return text.toLowerCase().includes(query.toLowerCase());
-}
-
 function buildResults(
   apps: AppItem[],
   containers: ContainerItem[],
@@ -35,21 +31,8 @@ function buildResults(
 ): SearchResult[] {
   const q = query.trim();
   const results: SearchResult[] = [];
-  const matchingApps: AppItem[] = [];
 
-  for (const app of apps) {
-    const matches =
-      matchesQuery(app.title, q) || matchesQuery(app.publicUrl, q);
-    if (app.hideFromDashboard) {
-      if (q && matches) {
-        matchingApps.push(app);
-      }
-    } else if (!q || matches) {
-      matchingApps.push(app);
-    }
-  }
-
-  for (const app of sortAppsByAccess(matchingApps, accessMap)) {
+  for (const app of buildSearchAppResults(apps, query, accessMap)) {
     results.push({ type: "app", app });
   }
 
@@ -287,6 +270,11 @@ export function DashboardSearch({
                                   <div className="min-w-0 flex-1">
                                     <p className="truncate text-sm">
                                       {result.app.title}
+                                      {result.app.hideFromDashboard && (
+                                        <span className="ml-2 font-console text-xs text-muted">
+                                          (hidden)
+                                        </span>
+                                      )}
                                     </p>
                                     <p className="truncate font-console text-xs text-muted">
                                       {result.app.publicUrl}
