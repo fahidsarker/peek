@@ -11,6 +11,7 @@ export type AppItem = {
 export type ContainerItem = {
   id: string;
   name: string;
+  image: string;
   state: string;
   runningFor: string | null;
 };

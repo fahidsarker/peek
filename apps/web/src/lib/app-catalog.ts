@@ -11,6 +11,7 @@ export type AppCatalogEntry = {
   category: AppCatalogCategory;
   publicUrl?: string;
   keywords?: string[];
+  dockerImagePrefixes?: string[];
 };
 
 export const APP_CATALOG_CATEGORIES: Record<
@@ -24,66 +25,403 @@ export const APP_CATALOG_CATEGORIES: Record<
   productivity: { label: "Productivity & cloud", order: 4 },
 };
 
+function ls(name: string): string[] {
+  return [`lscr.io/linuxserver/${name}`, `linuxserver/${name}`];
+}
+
 export const APP_CATALOG: AppCatalogEntry[] = [
   // Media & arr stack
-  { id: "sonarr", title: "Sonarr", category: "media", keywords: ["tv", "arr"] },
-  { id: "radarr", title: "Radarr", category: "media", keywords: ["movies", "arr"] },
-  { id: "lidarr", title: "Lidarr", category: "media", keywords: ["music", "arr"] },
-  { id: "readarr", title: "Readarr", category: "media", keywords: ["books", "arr"] },
-  { id: "bazarr", title: "Bazarr", category: "media", keywords: ["subtitles", "arr"] },
-  { id: "prowlarr", title: "Prowlarr", category: "media", keywords: ["indexer", "arr"] },
-  { id: "whisparr", title: "Whisparr", category: "media", keywords: ["arr"] },
-  { id: "plex", title: "Plex", category: "media", keywords: ["streaming"] },
-  { id: "jellyfin", title: "Jellyfin", category: "media", keywords: ["streaming"] },
-  { id: "emby", title: "Emby", category: "media", keywords: ["streaming"] },
-  { id: "qbittorrent", title: "qBittorrent", category: "media", keywords: ["torrent"] },
-  { id: "transmission", title: "Transmission", category: "media", keywords: ["torrent"] },
-  { id: "deluge", title: "Deluge", category: "media", keywords: ["torrent"] },
-  { id: "sabnzbd", title: "SABnzbd", category: "media", keywords: ["usenet", "nzb"] },
-  { id: "nzbget", title: "NZBGet", category: "media", keywords: ["usenet", "nzb"] },
-  { id: "overseerr", title: "Overseerr", category: "media", keywords: ["requests"] },
-  { id: "jellyseerr", title: "Jellyseerr", category: "media", keywords: ["requests"] },
-  { id: "ombi", title: "Ombi", category: "media", keywords: ["requests"] },
-  { id: "tautulli", title: "Tautulli", category: "media", keywords: ["plex", "stats"] },
-  { id: "navidrome", title: "Navidrome", category: "media", keywords: ["music"] },
-  { id: "audiobookshelf", title: "Audiobookshelf", category: "media", keywords: ["audiobook"] },
-  { id: "immich", title: "Immich", category: "media", keywords: ["photos"] },
-  { id: "photoprism", title: "PhotoPrism", category: "media", keywords: ["photos"] },
-  { id: "kavita", title: "Kavita", category: "media", keywords: ["ebook", "manga"] },
-  { id: "komga", title: "Komga", category: "media", keywords: ["comics", "manga"] },
+  {
+    id: "sonarr",
+    title: "Sonarr",
+    category: "media",
+    keywords: ["tv", "arr"],
+    dockerImagePrefixes: ls("sonarr"),
+  },
+  {
+    id: "radarr",
+    title: "Radarr",
+    category: "media",
+    keywords: ["movies", "arr"],
+    dockerImagePrefixes: ls("radarr"),
+  },
+  {
+    id: "lidarr",
+    title: "Lidarr",
+    category: "media",
+    keywords: ["music", "arr"],
+    dockerImagePrefixes: ls("lidarr"),
+  },
+  {
+    id: "readarr",
+    title: "Readarr",
+    category: "media",
+    keywords: ["books", "arr"],
+    dockerImagePrefixes: ls("readarr"),
+  },
+  {
+    id: "bazarr",
+    title: "Bazarr",
+    category: "media",
+    keywords: ["subtitles", "arr"],
+    dockerImagePrefixes: ls("bazarr"),
+  },
+  {
+    id: "prowlarr",
+    title: "Prowlarr",
+    category: "media",
+    keywords: ["indexer", "arr"],
+    dockerImagePrefixes: ls("prowlarr"),
+  },
+  {
+    id: "whisparr",
+    title: "Whisparr",
+    category: "media",
+    keywords: ["arr"],
+    dockerImagePrefixes: ls("whisparr"),
+  },
+  {
+    id: "plex",
+    title: "Plex",
+    category: "media",
+    keywords: ["streaming"],
+    dockerImagePrefixes: [...ls("plex"), "plexinc/pms-docker"],
+  },
+  {
+    id: "jellyfin",
+    title: "Jellyfin",
+    category: "media",
+    keywords: ["streaming"],
+    dockerImagePrefixes: ["jellyfin/jellyfin"],
+  },
+  {
+    id: "emby",
+    title: "Emby",
+    category: "media",
+    keywords: ["streaming"],
+    dockerImagePrefixes: [...ls("emby"), "emby/embyserver"],
+  },
+  {
+    id: "qbittorrent",
+    title: "qBittorrent",
+    category: "media",
+    keywords: ["torrent"],
+    dockerImagePrefixes: ls("qbittorrent"),
+  },
+  {
+    id: "transmission",
+    title: "Transmission",
+    category: "media",
+    keywords: ["torrent"],
+    dockerImagePrefixes: ls("transmission"),
+  },
+  {
+    id: "deluge",
+    title: "Deluge",
+    category: "media",
+    keywords: ["torrent"],
+    dockerImagePrefixes: ls("deluge"),
+  },
+  {
+    id: "sabnzbd",
+    title: "SABnzbd",
+    category: "media",
+    keywords: ["usenet", "nzb"],
+    dockerImagePrefixes: ls("sabnzbd"),
+  },
+  {
+    id: "nzbget",
+    title: "NZBGet",
+    category: "media",
+    keywords: ["usenet", "nzb"],
+    dockerImagePrefixes: ls("nzbget"),
+  },
+  {
+    id: "overseerr",
+    title: "Overseerr",
+    category: "media",
+    keywords: ["requests"],
+    dockerImagePrefixes: ["sctx/overseerr", ...ls("overseerr")],
+  },
+  {
+    id: "jellyseerr",
+    title: "Jellyseerr",
+    category: "media",
+    keywords: ["requests"],
+    dockerImagePrefixes: ["fallenbagel/jellyseerr"],
+  },
+  {
+    id: "ombi",
+    title: "Ombi",
+    category: "media",
+    keywords: ["requests"],
+    dockerImagePrefixes: ls("ombi"),
+  },
+  {
+    id: "tautulli",
+    title: "Tautulli",
+    category: "media",
+    keywords: ["plex", "stats"],
+    dockerImagePrefixes: [...ls("tautulli"), "tautulli/tautulli"],
+  },
+  {
+    id: "navidrome",
+    title: "Navidrome",
+    category: "media",
+    keywords: ["music"],
+    dockerImagePrefixes: ["deluan/navidrome"],
+  },
+  {
+    id: "audiobookshelf",
+    title: "Audiobookshelf",
+    category: "media",
+    keywords: ["audiobook"],
+    dockerImagePrefixes: ["ghcr.io/advplyr/audiobookshelf"],
+  },
+  {
+    id: "immich",
+    title: "Immich",
+    category: "media",
+    keywords: ["photos"],
+    dockerImagePrefixes: ["ghcr.io/immich-app/immich"],
+  },
+  {
+    id: "photoprism",
+    title: "PhotoPrism",
+    category: "media",
+    keywords: ["photos"],
+    dockerImagePrefixes: ["photoprism/photoprism"],
+  },
+  {
+    id: "kavita",
+    title: "Kavita",
+    category: "media",
+    keywords: ["ebook", "manga"],
+    dockerImagePrefixes: [...ls("kavita"), "kizaing/kavita"],
+  },
+  {
+    id: "komga",
+    title: "Komga",
+    category: "media",
+    keywords: ["comics", "manga"],
+    dockerImagePrefixes: ["gotson/komga", "ghcr.io/gotson/komga"],
+  },
 
   // Infrastructure & homelab
-  { id: "portainer", title: "Portainer", category: "infrastructure", keywords: ["docker"] },
-  { id: "dockge", title: "Dockge", category: "infrastructure", keywords: ["docker", "compose"] },
-  { id: "nginx-proxy-manager", title: "Nginx Proxy Manager", category: "infrastructure", keywords: ["npm", "reverse proxy"] },
-  { id: "traefik", title: "Traefik", category: "infrastructure", keywords: ["reverse proxy"] },
-  { id: "caddy", title: "Caddy", category: "infrastructure", keywords: ["reverse proxy"] },
-  { id: "pi-hole", title: "Pi-hole", category: "infrastructure", keywords: ["dns", "adblock", "pihole"] },
-  { id: "adguard-home", title: "AdGuard Home", category: "infrastructure", keywords: ["dns", "adblock"] },
-  { id: "uptime-kuma", title: "Uptime Kuma", category: "infrastructure", keywords: ["monitoring", "status"] },
-  { id: "grafana", title: "Grafana", category: "infrastructure", keywords: ["monitoring", "metrics"] },
-  { id: "prometheus", title: "Prometheus", category: "infrastructure", keywords: ["monitoring", "metrics"] },
-  { id: "home-assistant", title: "Home Assistant", category: "infrastructure", keywords: ["home automation", "smart home"] },
-  { id: "proxmox", title: "Proxmox", category: "infrastructure", keywords: ["virtualization", "hypervisor"] },
-  { id: "vaultwarden", title: "Vaultwarden", category: "infrastructure", keywords: ["password", "bitwarden"] },
-  { id: "authentik", title: "Authentik", category: "infrastructure", keywords: ["sso", "auth"] },
-  { id: "authelia", title: "Authelia", category: "infrastructure", keywords: ["sso", "auth", "2fa"] },
-  { id: "keycloak", title: "Keycloak", category: "infrastructure", keywords: ["sso", "auth"] },
-  { id: "syncthing", title: "Syncthing", category: "infrastructure", keywords: ["sync", "files"] },
-  { id: "nextcloud", title: "Nextcloud", category: "infrastructure", keywords: ["cloud", "files"] },
-  { id: "paperless-ngx", title: "Paperless-ngx", category: "infrastructure", keywords: ["documents", "scan"] },
-  { id: "mealie", title: "Mealie", category: "infrastructure", keywords: ["recipes"] },
-  { id: "n8n", title: "n8n", category: "infrastructure", keywords: ["automation", "workflow"] },
-  { id: "it-tools", title: "IT-Tools", category: "infrastructure", keywords: ["utilities"] },
+  {
+    id: "portainer",
+    title: "Portainer",
+    category: "infrastructure",
+    keywords: ["docker"],
+    dockerImagePrefixes: ["portainer/portainer-ce", "portainer/portainer"],
+  },
+  {
+    id: "dockge",
+    title: "Dockge",
+    category: "infrastructure",
+    keywords: ["docker", "compose"],
+    dockerImagePrefixes: ["louislam/dockge"],
+  },
+  {
+    id: "nginx-proxy-manager",
+    title: "Nginx Proxy Manager",
+    category: "infrastructure",
+    keywords: ["npm", "reverse proxy"],
+    dockerImagePrefixes: ["jc21/nginx-proxy-manager"],
+  },
+  {
+    id: "traefik",
+    title: "Traefik",
+    category: "infrastructure",
+    keywords: ["reverse proxy"],
+    dockerImagePrefixes: ["traefik"],
+  },
+  {
+    id: "caddy",
+    title: "Caddy",
+    category: "infrastructure",
+    keywords: ["reverse proxy"],
+    dockerImagePrefixes: ["caddy"],
+  },
+  {
+    id: "pi-hole",
+    title: "Pi-hole",
+    category: "infrastructure",
+    keywords: ["dns", "adblock", "pihole"],
+    dockerImagePrefixes: ["pihole/pihole"],
+  },
+  {
+    id: "adguard-home",
+    title: "AdGuard Home",
+    category: "infrastructure",
+    keywords: ["dns", "adblock"],
+    dockerImagePrefixes: ["adguard/adguardhome"],
+  },
+  {
+    id: "uptime-kuma",
+    title: "Uptime Kuma",
+    category: "infrastructure",
+    keywords: ["monitoring", "status"],
+    dockerImagePrefixes: ["louislam/uptime-kuma"],
+  },
+  {
+    id: "grafana",
+    title: "Grafana",
+    category: "infrastructure",
+    keywords: ["monitoring", "metrics"],
+    dockerImagePrefixes: ["grafana/grafana"],
+  },
+  {
+    id: "prometheus",
+    title: "Prometheus",
+    category: "infrastructure",
+    keywords: ["monitoring", "metrics"],
+    dockerImagePrefixes: ["prom/prometheus"],
+  },
+  {
+    id: "postgres",
+    title: "PostgreSQL",
+    category: "infrastructure",
+    keywords: ["database", "sql", "db"],
+    dockerImagePrefixes: ["postgres", "library/postgres"],
+  },
+  {
+    id: "home-assistant",
+    title: "Home Assistant",
+    category: "infrastructure",
+    keywords: ["home automation", "smart home"],
+    dockerImagePrefixes: ["ghcr.io/home-assistant/home-assistant"],
+  },
+  {
+    id: "proxmox",
+    title: "Proxmox",
+    category: "infrastructure",
+    keywords: ["virtualization", "hypervisor"],
+  },
+  {
+    id: "vaultwarden",
+    title: "Vaultwarden",
+    category: "infrastructure",
+    keywords: ["password", "bitwarden"],
+    dockerImagePrefixes: ["vaultwarden/server"],
+  },
+  {
+    id: "authentik",
+    title: "Authentik",
+    category: "infrastructure",
+    keywords: ["sso", "auth"],
+    dockerImagePrefixes: ["ghcr.io/goauthentik/server"],
+  },
+  {
+    id: "authelia",
+    title: "Authelia",
+    category: "infrastructure",
+    keywords: ["sso", "auth", "2fa"],
+    dockerImagePrefixes: ["authelia/authelia"],
+  },
+  {
+    id: "keycloak",
+    title: "Keycloak",
+    category: "infrastructure",
+    keywords: ["sso", "auth"],
+    dockerImagePrefixes: ["quay.io/keycloak/keycloak"],
+  },
+  {
+    id: "syncthing",
+    title: "Syncthing",
+    category: "infrastructure",
+    keywords: ["sync", "files"],
+    dockerImagePrefixes: [...ls("syncthing"), "syncthing/syncthing"],
+  },
+  {
+    id: "nextcloud",
+    title: "Nextcloud",
+    category: "infrastructure",
+    keywords: ["cloud", "files"],
+    dockerImagePrefixes: ["nextcloud"],
+  },
+  {
+    id: "paperless-ngx",
+    title: "Paperless-ngx",
+    category: "infrastructure",
+    keywords: ["documents", "scan"],
+    dockerImagePrefixes: ["ghcr.io/paperless-ngx/paperless-ngx"],
+  },
+  {
+    id: "mealie",
+    title: "Mealie",
+    category: "infrastructure",
+    keywords: ["recipes"],
+    dockerImagePrefixes: ["ghcr.io/mealie-recipes/mealie"],
+  },
+  {
+    id: "n8n",
+    title: "n8n",
+    category: "infrastructure",
+    keywords: ["automation", "workflow"],
+    dockerImagePrefixes: ["n8nio/n8n"],
+  },
+  {
+    id: "it-tools",
+    title: "IT-Tools",
+    category: "infrastructure",
+    keywords: ["utilities"],
+    dockerImagePrefixes: ["corentinth/it-tools"],
+  },
 
   // Dev & git
-  { id: "gitea", title: "Gitea", category: "dev", keywords: ["git"] },
-  { id: "forgejo", title: "Forgejo", category: "dev", keywords: ["git"] },
-  { id: "gitlab", title: "GitLab", category: "dev", publicUrl: "https://gitlab.com", keywords: ["git", "ci"] },
-  { id: "github", title: "GitHub", category: "dev", publicUrl: "https://github.com", keywords: ["git"] },
-  { id: "code-server", title: "code-server", category: "dev", keywords: ["vscode", "ide"] },
-  { id: "hoppscotch", title: "Hoppscotch", category: "dev", keywords: ["api", "rest"] },
-  { id: "sentry", title: "Sentry", category: "dev", publicUrl: "https://sentry.io", keywords: ["errors", "monitoring"] },
+  {
+    id: "gitea",
+    title: "Gitea",
+    category: "dev",
+    keywords: ["git"],
+    dockerImagePrefixes: ["gitea/gitea"],
+  },
+  {
+    id: "forgejo",
+    title: "Forgejo",
+    category: "dev",
+    keywords: ["git"],
+    dockerImagePrefixes: ["codeberg.org/forgejo/forgejo"],
+  },
+  {
+    id: "gitlab",
+    title: "GitLab",
+    category: "dev",
+    publicUrl: "https://gitlab.com",
+    keywords: ["git", "ci"],
+  },
+  {
+    id: "github",
+    title: "GitHub",
+    category: "dev",
+    publicUrl: "https://github.com",
+    keywords: ["git"],
+  },
+  {
+    id: "code-server",
+    title: "code-server",
+    category: "dev",
+    keywords: ["vscode", "ide"],
+    dockerImagePrefixes: [
+      "codercom/code-server",
+      ...ls("code-server"),
+    ],
+  },
+  {
+    id: "hoppscotch",
+    title: "Hoppscotch",
+    category: "dev",
+    keywords: ["api", "rest"],
+    dockerImagePrefixes: ["hoppscotch/hoppscotch", "ghcr.io/hoppscotch/hoppscotch"],
+  },
+  {
+    id: "sentry",
+    title: "Sentry",
+    category: "dev",
+    publicUrl: "https://sentry.io",
+    keywords: ["errors", "monitoring"],
+  },
 
   // Communication
   { id: "slack", title: "Slack", category: "communication", publicUrl: "https://slack.com" },
@@ -124,6 +462,22 @@ const CATEGORY_ORDER = Object.entries(APP_CATALOG_CATEGORIES)
 
 export function catalogIconUrl(id: string): string {
   return `https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/${id}.png`;
+}
+
+function normalizeDockerImage(image: string): string {
+  return image.split("@")[0].toLowerCase();
+}
+
+export function catalogIconForDockerImage(image: string): string | null {
+  const normalized = normalizeDockerImage(image);
+  for (const entry of APP_CATALOG) {
+    for (const prefix of entry.dockerImagePrefixes ?? []) {
+      if (normalized.startsWith(prefix.toLowerCase())) {
+        return catalogIconUrl(entry.id);
+      }
+    }
+  }
+  return null;
 }
 
 function matchesQuery(entry: AppCatalogEntry, query: string): boolean {
